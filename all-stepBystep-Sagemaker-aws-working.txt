@@ -1,0 +1,77 @@
+# AWS Sage Maker ==> This is one of the important services in AWS where we can probably complete the entire life cycle of a data science project or AI project completely along with MLOPS till the deployment  .
+
+# Go to AWS ==> Search "AWS Segmaker" ==>Getting Started ==> 
+# Click on "Domain" that is available in mid left side ==> click on "Create Domain" (when we click create domain then we will see 2 options (a). Set up for singe user (b) Set up for organization) ==>  So , we will select "SAELECT UP FOR A SIGNLE USER" ==> click on "Set up" ===> When we click on Domain and refresh then we will see our new domain there . ===> Click on this New Domain ===> We will see that by default it will create a user . and we can new users also .===> In the right side of "default user" we will see a "Launch" dropdown option click on it and then we will see options (Studio , Canvas , Tensorboard , Profiler) then we will simply click on "Studio" ===>  Now we have to click on "Jupyter Lab" ===> Now we will click "Create Jupyter-Lab Space" that is present in top right corner in this Jupyter-Lab ====> Now fill the name("testdemosagemaker") ===> cick on "Create space" ===> Now we will select Instance("ml.m5.2xlarge")(It provides 8 core GPUs and 32 GB memory , the charges will be $0.461 per hour) ===> Keep the Storage in GB(10)  ===> cick on "Run Space" ===> When it will be completed then click on "Open Jupyter Lab" ==> When it is loaded completely then click on "Setting" and select "JupyterLab Dark" for dark theme in jupyter notebook ===> Now we will click on  "Python" Notebook ===> 
+
+# !pip install sagemaker -U
+
+# import sagemaker 
+# import boto3 
+# sess = sagemaker.Session() 
+
+# ### sagemaker session bucket is used for uploading data, models and logs . Sagemaker will automatically create sets bucket if  it not exists . #####
+
+# sagemaker_sessio_bucket=None 
+# if sagemaker_session_bucket is None  and sess is not None :
+#    set to default bucket if a bucket name is not given
+#     sagemaker_session_bucket = sess.default_bucket()
+
+
+# # Now we will focus on the role management because we are using AWS sagemaker to execute any kind of code specifically by using the services of AWS Sagemaker so we really need to provide the role access . ##
+
+# ## Role Management 
+# try : 
+#     role = sagemaker.get_execution_role()
+# except ValueError :
+#     iam = boto3.client("iam")
+#     role = iam.get_role(RoleName='sagemaker_execution_role')['Role']['Arn']
+
+
+# session = sagemaker.Session(deafult_bucket = sagemaker_session_bucket)
+
+# print(f"sagemaker role arn:{role}")
+# print(f'sagemaker session region:{sess.boto_region_name}')
+
+# ### Now we have to execute our code so that we can check that all the thigs are properly working or not . ####
+
+# from sagemaker.huggingface.model import HuggingFaceModel 
+
+# hub = {
+#     'HF_MODEL_ID':'distilbert-base-uncased-distilled-squad',  ## model id from hf.co/models
+#     'HF_TASK':'question-answering'
+#     ## NLP task you want to use for prediction
+# }
+
+
+# ## Create Hugging Face Model Class ###
+# huggingface_model = HuggingFaceModel(
+#     env = hub,  ## Configure for loading model from HuggingFace
+#     role = role,   ## IAM role with permissions to create an endpoint 
+#     transformers_version = "4.26",
+#     pytorch_version = "1.13" ,
+#     py_version = "py39"
+# )
+
+
+# # deploy model to Sagemaker Inference #####
+
+# predictor = huggingface_model.deploy(
+#     initial_instance_count=1,
+#     instance_type='ml.m5.xlarge'
+# )
+
+# ### example request: you always need to define "inputs" 
+# data = {
+#     "inputs":{
+#         "question":"What is used for inference?",
+#         "context":"My Name is Philipp and I live in Nuremberg. This model is used with sagemaker for inferences . "
+#     }
+# }
+
+# ## request 
+# predictor.predict(data) 
+
+
+# -----------------------------------------------------------------------------------
+
+# Now open "Sagemaker Studio" ==> Click on "Deployment" dropdown that is is bottom left side corner ==> Here we will select "Endpoints" ===> Now we will see End point and we will select that Endpoint and open it ===> Now click on "Test Inference" ===> Content type = "application/json" ==> 
